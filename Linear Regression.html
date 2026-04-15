@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>y = mx + c Interactive</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    background: #111827;
+    color: white;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    display: flex;
+    gap: 30px;
+    background: #1f2937;
+    padding: 25px;
+    border-radius: 15px;
+    width: 1000px;
+}
+
+/* LEFT */
+.left {
+    width: 40%;
+}
+
+.slider-box {
+    margin: 20px 0;
+}
+
+input[type="range"] {
+    width: 100%;
+}
+
+.value {
+    color: #38bdf8;
+}
+
+/* RIGHT */
+.right {
+    width: 60%;
+}
+
+canvas {
+    background: #0f172a;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT -->
+    <div class="left">
+        <h2>y = mx + c</h2>
+
+        <div class="slider-box">
+            <label>m: <span id="m_val" class="value">1</span></label>
+            <input type="range" min="-5" max="5" step="0.1" value="1" id="m">
+        </div>
+
+        <div class="slider-box">
+            <label>c: <span id="c_val" class="value">0</span></label>
+            <input type="range" min="-10" max="10" step="0.1" value="0" id="c">
+        </div>
+
+        <p id="info"></p>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+        <canvas id="graph"></canvas>
+    </div>
+
+</div>
+
+<script>
+const ctx = document.getElementById('graph').getContext('2d');
+
+let chart = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+        datasets: [
+            {
+                label: 'Line',
+                data: [],
+                borderColor: '#60a5fa',
+                showLine: true,
+                fill: false,
+                pointRadius: 0
+            },
+            {
+                label: 'X-intercept',
+                data: [],
+                backgroundColor: '#facc15',
+                pointRadius: 6
+            },
+            {
+                label: 'Y-intercept',
+                data: [],
+                backgroundColor: '#22c55e',
+                pointRadius: 6
+            }
+        ]
+    },
+    options: {
+        scales: {
+            x: {
+                type: 'linear',
+                min: -10,
+                max: 10,
+                grid: { color: "#374151" },
+                ticks: { color: "white" }
+            },
+            y: {
+                min: -10,
+                max: 10,
+                grid: { color: "#374151" },
+                ticks: { color: "white" }
+            }
+        },
+        plugins: {
+            legend: { labels: { color: 'white' } }
+        }
+    }
+});
+
+const mSlider = document.getElementById("m");
+const cSlider = document.getElementById("c");
+
+function updateGraph() {
+    let m = parseFloat(mSlider.value);
+    let c = parseFloat(cSlider.value);
+
+    document.getElementById("m_val").innerText = m;
+    document.getElementById("c_val").innerText = c;
+
+    let lineData = [];
+
+    for (let x = -10; x <= 10; x += 0.5) {
+        lineData.push({x: x, y: m * x + c});
+    }
+
+    // Intercepts
+    let xIntercept = m !== 0 ? -c / m : null;
+    let yIntercept = c;
+
+    chart.data.datasets[0].data = lineData;
+
+    chart.data.datasets[1].data = xIntercept !== null ? [{x: xIntercept, y: 0}] : [];
+    chart.data.datasets[2].data = [{x: 0, y: yIntercept}];
+
+    chart.update();
+
+    document.getElementById("info").innerHTML =
+        `X-intercept: ${xIntercept ? xIntercept.toFixed(2) : "∞"}<br>
+         Y-intercept: ${yIntercept.toFixed(2)}`;
+}
+
+mSlider.oninput = updateGraph;
+cSlider.oninput = updateGraph;
+
+updateGraph();
+</script>
+
+</body>
+</html>
